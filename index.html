@@ -1,0 +1,934 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VEYRA PRESS — Již brzy</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400;1,600&family=Bebas+Neue&family=DM+Mono:ital,wght@0,300;0,400;1,300&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+:root {
+  --ink: #09080d;
+  --deep: #0e0b18;
+  --void: #06050b;
+  --gold: #c9a84c;
+  --gold-light: #e8c96a;
+  --gold-dim: #7a6030;
+  --cream: #f0ead8;
+  --cream-dim: #a09880;
+  --white: #faf8f4;
+  --red: #8b1a1a;
+  --red-bright: #c0392b;
+}
+
+html { scroll-behavior: smooth; }
+
+body {
+  background: var(--void);
+  color: var(--cream);
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  overflow-x: hidden;
+  min-height: 100vh;
+  cursor: none;
+}
+
+/* CUSTOM CURSOR */
+.cursor {
+  position: fixed;
+  width: 8px; height: 8px;
+  background: var(--gold);
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 9999;
+  transform: translate(-50%, -50%);
+  transition: transform 0.1s;
+  mix-blend-mode: difference;
+}
+.cursor-ring {
+  position: fixed;
+  width: 36px; height: 36px;
+  border: 1px solid rgba(201,168,76,0.4);
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 9998;
+  transform: translate(-50%, -50%);
+  transition: all 0.18s ease;
+}
+
+/* CANVAS BG */
+#bgCanvas {
+  position: fixed;
+  top: 0; left: 0;
+  width: 100%; height: 100%;
+  z-index: 0;
+  pointer-events: none;
+}
+
+/* NOISE */
+body::after {
+  content: '';
+  position: fixed; inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 512 512' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
+  background-size: 256px;
+  opacity: 0.028;
+  pointer-events: none;
+  z-index: 1;
+}
+
+/* MAIN WRAPPER */
+.page {
+  position: relative;
+  z-index: 2;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+/* ── TOP BAR ── */
+.topbar {
+  padding: 28px 6%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 1px solid rgba(201,168,76,0.08);
+  animation: fadeIn 2s ease both;
+}
+
+.topbar-left {
+  font-family: 'DM Mono', monospace;
+  font-size: 0.6rem;
+  letter-spacing: 0.3em;
+  color: var(--gold-dim);
+  text-transform: uppercase;
+}
+
+.topbar-right {
+  font-family: 'DM Mono', monospace;
+  font-size: 0.6rem;
+  letter-spacing: 0.25em;
+  color: var(--gold-dim);
+  text-transform: uppercase;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.topbar-right::before {
+  content: '';
+  width: 6px; height: 6px;
+  background: var(--gold);
+  border-radius: 50%;
+  animation: blink 2s ease-in-out infinite;
+}
+@keyframes blink {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.1; }
+}
+
+/* ── LOGO SECTION ── */
+.logo-section {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 60px 6%;
+  text-align: center;
+  position: relative;
+}
+
+/* Decorative lines radiating */
+.logo-section::before {
+  content: '';
+  position: absolute;
+  top: 50%; left: 50%;
+  transform: translate(-50%, -50%);
+  width: 700px; height: 700px;
+  border: 1px solid rgba(201,168,76,0.04);
+  border-radius: 50%;
+  pointer-events: none;
+}
+.logo-section::after {
+  content: '';
+  position: absolute;
+  top: 50%; left: 50%;
+  transform: translate(-50%, -50%);
+  width: 500px; height: 500px;
+  border: 1px solid rgba(201,168,76,0.06);
+  border-radius: 50%;
+  pointer-events: none;
+}
+
+/* LOGO MARK */
+.logo-mark {
+  position: relative;
+  width: 110px;
+  height: 110px;
+  margin-bottom: 44px;
+  animation: logoReveal 2.5s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+@keyframes logoReveal {
+  from { opacity: 0; transform: scale(0.7) rotate(-10deg); }
+  to { opacity: 1; transform: scale(1) rotate(0deg); }
+}
+
+.logo-mark svg {
+  width: 100%; height: 100%;
+  filter: drop-shadow(0 0 20px rgba(201,168,76,0.3)) drop-shadow(0 0 60px rgba(201,168,76,0.1));
+}
+
+/* LOGO TEXT */
+.logo-text {
+  animation: fadeUp 2s 0.4s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(30px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.logo-name {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: clamp(4.5rem, 14vw, 10rem);
+  letter-spacing: 0.18em;
+  color: var(--cream);
+  line-height: 1;
+  position: relative;
+  display: inline-block;
+}
+
+.logo-name::before {
+  content: attr(data-text);
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(135deg, var(--gold-light), var(--gold), var(--gold-dim));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  opacity: 0;
+  transition: opacity 0.5s;
+}
+.logo-name:hover::before { opacity: 1; }
+
+.logo-press {
+  font-family: 'DM Mono', monospace;
+  font-size: clamp(0.55rem, 1.2vw, 0.8rem);
+  letter-spacing: 0.55em;
+  color: var(--gold);
+  text-transform: uppercase;
+  margin-top: 10px;
+  display: block;
+  opacity: 0.7;
+}
+
+/* Ornamental divider */
+.ornament {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  margin: 48px 0;
+  animation: fadeUp 2s 0.7s cubic-bezier(0.16, 1, 0.3, 1) both;
+  width: min(500px, 90vw);
+}
+.ornament-line {
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--gold-dim), transparent);
+}
+.ornament-diamond {
+  width: 8px; height: 8px;
+  background: var(--gold);
+  transform: rotate(45deg);
+  flex-shrink: 0;
+  box-shadow: 0 0 12px rgba(201,168,76,0.5);
+}
+.ornament-diamond-sm {
+  width: 4px; height: 4px;
+  background: var(--gold-dim);
+  transform: rotate(45deg);
+  flex-shrink: 0;
+}
+
+/* TAGLINE */
+.tagline {
+  font-family: 'Cormorant Garamond', serif;
+  font-style: italic;
+  font-weight: 300;
+  font-size: clamp(1.3rem, 3vw, 2.2rem);
+  color: var(--cream);
+  line-height: 1.4;
+  max-width: 680px;
+  margin-bottom: 16px;
+  animation: fadeUp 2s 0.9s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+.tagline em {
+  font-style: normal;
+  color: var(--gold);
+}
+
+.tagline-sub {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: clamp(1rem, 1.8vw, 1.3rem);
+  color: var(--cream-dim);
+  line-height: 1.6;
+  max-width: 560px;
+  margin-bottom: 64px;
+  animation: fadeUp 2s 1.1s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+/* COUNTDOWN */
+.countdown-wrap {
+  animation: fadeUp 2s 1.3s cubic-bezier(0.16, 1, 0.3, 1) both;
+  margin-bottom: 64px;
+}
+.countdown-label {
+  font-family: 'DM Mono', monospace;
+  font-size: 0.58rem;
+  letter-spacing: 0.4em;
+  color: var(--gold-dim);
+  text-transform: uppercase;
+  margin-bottom: 20px;
+}
+.countdown {
+  display: flex;
+  gap: 24px;
+  justify-content: center;
+  align-items: flex-start;
+}
+.count-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+.count-num {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: clamp(2.8rem, 7vw, 5.5rem);
+  line-height: 1;
+  color: var(--cream);
+  background: linear-gradient(180deg, var(--cream) 0%, var(--cream-dim) 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  min-width: 2ch;
+  text-align: center;
+  position: relative;
+}
+.count-num::after {
+  content: '';
+  position: absolute;
+  bottom: -4px; left: 0; right: 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--gold-dim), transparent);
+}
+.count-unit {
+  font-family: 'DM Mono', monospace;
+  font-size: 0.5rem;
+  letter-spacing: 0.3em;
+  color: var(--gold-dim);
+  text-transform: uppercase;
+}
+.count-sep {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: clamp(2rem, 5vw, 4rem);
+  color: var(--gold-dim);
+  opacity: 0.4;
+  padding-top: 4px;
+  animation: blink 1s step-end infinite;
+}
+
+/* EMAIL FORM */
+.signup {
+  animation: fadeUp 2s 1.5s cubic-bezier(0.16, 1, 0.3, 1) both;
+  margin-bottom: 40px;
+  width: min(520px, 92vw);
+}
+.signup-label {
+  font-family: 'DM Mono', monospace;
+  font-size: 0.58rem;
+  letter-spacing: 0.35em;
+  color: var(--gold-dim);
+  text-transform: uppercase;
+  margin-bottom: 16px;
+  display: block;
+}
+.signup-row {
+  display: flex;
+  gap: 0;
+  border: 1px solid rgba(201,168,76,0.25);
+  background: rgba(201,168,76,0.03);
+  transition: border-color 0.3s;
+}
+.signup-row:focus-within {
+  border-color: rgba(201,168,76,0.6);
+  box-shadow: 0 0 30px rgba(201,168,76,0.07);
+}
+.signup-row input {
+  flex: 1;
+  background: none;
+  border: none;
+  outline: none;
+  padding: 16px 20px;
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 1rem;
+  color: var(--cream);
+  caret-color: var(--gold);
+}
+.signup-row input::placeholder { color: var(--cream-dim); opacity: 0.5; }
+.signup-row button {
+  background: var(--gold);
+  border: none;
+  padding: 16px 28px;
+  font-family: 'DM Mono', monospace;
+  font-size: 0.6rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--ink);
+  cursor: none;
+  transition: background 0.3s;
+  white-space: nowrap;
+}
+.signup-row button:hover { background: var(--gold-light); }
+.signup-note {
+  font-family: 'DM Mono', monospace;
+  font-size: 0.52rem;
+  letter-spacing: 0.15em;
+  color: var(--cream-dim);
+  opacity: 0.4;
+  margin-top: 10px;
+  text-align: center;
+}
+
+/* FIRST TITLE TEASER */
+.first-title {
+  animation: fadeUp 2s 1.7s cubic-bezier(0.16, 1, 0.3, 1) both;
+  margin-bottom: 80px;
+  text-align: center;
+}
+.first-title-label {
+  font-family: 'DM Mono', monospace;
+  font-size: 0.55rem;
+  letter-spacing: 0.4em;
+  color: var(--gold-dim);
+  text-transform: uppercase;
+  margin-bottom: 16px;
+}
+.first-title-name {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: clamp(1.8rem, 5vw, 3.5rem);
+  letter-spacing: 0.12em;
+  color: var(--cream);
+  opacity: 0.6;
+  transition: opacity 0.5s;
+}
+.first-title-name:hover { opacity: 1; color: var(--gold-light); }
+.first-title-sub {
+  font-family: 'Cormorant Garamond', serif;
+  font-style: italic;
+  font-size: clamp(0.9rem, 1.5vw, 1.1rem);
+  color: var(--cream-dim);
+  opacity: 0.5;
+  margin-top: 6px;
+}
+
+/* ── FOUNDERS ── */
+.founders {
+  padding: 60px 6% 40px;
+  border-top: 1px solid rgba(201,168,76,0.07);
+  text-align: center;
+  animation: fadeUp 2s 2s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+.founders-label {
+  font-family: 'DM Mono', monospace;
+  font-size: 0.55rem;
+  letter-spacing: 0.4em;
+  color: var(--gold-dim);
+  text-transform: uppercase;
+  margin-bottom: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 20px;
+}
+.founders-label::before,
+.founders-label::after {
+  content: '';
+  width: 60px; height: 1px;
+  background: linear-gradient(90deg, transparent, var(--gold-dim));
+}
+.founders-label::after {
+  background: linear-gradient(90deg, var(--gold-dim), transparent);
+}
+.founders-names {
+  font-family: 'Cormorant Garamond', serif;
+  font-style: italic;
+  font-size: clamp(1.4rem, 3vw, 2rem);
+  color: var(--cream);
+  font-weight: 300;
+  letter-spacing: 0.05em;
+}
+.founders-names span {
+  color: var(--gold);
+}
+.founders-names .amp {
+  color: var(--gold-dim);
+  font-style: normal;
+  margin: 0 12px;
+  font-size: 0.8em;
+}
+
+/* ── FOOTER ── */
+.footer {
+  padding: 24px 6%;
+  border-top: 1px solid rgba(201,168,76,0.06);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.footer-copy {
+  font-family: 'DM Mono', monospace;
+  font-size: 0.52rem;
+  letter-spacing: 0.2em;
+  color: var(--cream-dim);
+  opacity: 0.3;
+  text-transform: uppercase;
+}
+.footer-social {
+  display: flex;
+  gap: 24px;
+}
+.footer-social a {
+  font-family: 'DM Mono', monospace;
+  font-size: 0.52rem;
+  letter-spacing: 0.2em;
+  color: var(--cream-dim);
+  opacity: 0.3;
+  text-decoration: none;
+  text-transform: uppercase;
+  transition: opacity 0.3s, color 0.3s;
+}
+.footer-social a:hover { opacity: 0.8; color: var(--gold); }
+
+/* SUCCESS STATE */
+.signup-success {
+  display: none;
+  font-family: 'Cormorant Garamond', serif;
+  font-style: italic;
+  font-size: 1.1rem;
+  color: var(--gold);
+  text-align: center;
+  padding: 16px;
+  border: 1px solid rgba(201,168,76,0.2);
+  animation: fadeIn 0.5s ease;
+}
+@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+/* HORIZONTAL SCROLL MARQUEE */
+.marquee-wrap {
+  overflow: hidden;
+  border-top: 1px solid rgba(201,168,76,0.06);
+  border-bottom: 1px solid rgba(201,168,76,0.06);
+  padding: 14px 0;
+  margin: 20px 0;
+}
+.marquee-track {
+  display: flex;
+  gap: 0;
+  animation: marquee 30s linear infinite;
+  white-space: nowrap;
+}
+.marquee-track span {
+  font-family: 'DM Mono', monospace;
+  font-size: 0.55rem;
+  letter-spacing: 0.3em;
+  color: var(--gold-dim);
+  text-transform: uppercase;
+  padding: 0 40px;
+  opacity: 0.5;
+}
+.marquee-track span.dot {
+  color: var(--gold);
+  padding: 0;
+  opacity: 0.8;
+}
+@keyframes marquee {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+
+/* PARTICLE burst on load */
+@keyframes particleBurst {
+  0% { opacity: 1; transform: translate(-50%, -50%) scale(0); }
+  60% { opacity: 0.6; }
+  100% { opacity: 0; transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(1); }
+}
+
+@media (max-width: 600px) {
+  .countdown { gap: 12px; }
+  .count-sep { display: none; }
+  .founders-names .amp { display: block; margin: 4px 0; }
+  .footer { justify-content: center; text-align: center; }
+}
+
+/* Vertical text decoration */
+.vert-text-left {
+  position: fixed;
+  left: 28px;
+  top: 50%;
+  transform: translateY(-50%) rotate(-90deg);
+  font-family: 'DM Mono', monospace;
+  font-size: 0.48rem;
+  letter-spacing: 0.4em;
+  color: var(--gold-dim);
+  opacity: 0.25;
+  text-transform: uppercase;
+  white-space: nowrap;
+  z-index: 3;
+  pointer-events: none;
+}
+.vert-text-right {
+  position: fixed;
+  right: 28px;
+  top: 50%;
+  transform: translateY(-50%) rotate(90deg);
+  font-family: 'DM Mono', monospace;
+  font-size: 0.48rem;
+  letter-spacing: 0.4em;
+  color: var(--gold-dim);
+  opacity: 0.25;
+  text-transform: uppercase;
+  white-space: nowrap;
+  z-index: 3;
+  pointer-events: none;
+}
+</style>
+</head>
+<body>
+
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="cursorRing"></div>
+<div class="vert-text-left">Nakladatelství · Est. 2025 · Praha</div>
+<div class="vert-text-right">Příběhy bez hranic · Světy bez konce</div>
+
+<canvas id="bgCanvas"></canvas>
+
+<div class="page">
+
+  <!-- TOP BAR -->
+  <div class="topbar">
+    <div class="topbar-left">Nakladatelství · Est. 2025</div>
+    <div class="topbar-right">Připravujeme se pro vás</div>
+  </div>
+
+  <!-- MARQUEE -->
+  <div class="marquee-wrap">
+    <div class="marquee-track">
+      <span>Veyra Press</span><span class="dot">◆</span>
+      <span>Příběhy které mění světy</span><span class="dot">◆</span>
+      <span>Literatura bez hranic</span><span class="dot">◆</span>
+      <span>Pro čtenáře všech věků</span><span class="dot">◆</span>
+      <span>Již brzy</span><span class="dot">◆</span>
+      <span>Veyra Press</span><span class="dot">◆</span>
+      <span>Příběhy které mění světy</span><span class="dot">◆</span>
+      <span>Literatura bez hranic</span><span class="dot">◆</span>
+      <span>Pro čtenáře všech věků</span><span class="dot">◆</span>
+      <span>Již brzy</span><span class="dot">◆</span>
+      <span>Veyra Press</span><span class="dot">◆</span>
+      <span>Příběhy které mění světy</span><span class="dot">◆</span>
+      <span>Literatura bez hranic</span><span class="dot">◆</span>
+      <span>Pro čtenáře všech věků</span><span class="dot">◆</span>
+      <span>Již brzy</span><span class="dot">◆</span>
+    </div>
+  </div>
+
+  <!-- MAIN LOGO SECTION -->
+  <div class="logo-section">
+
+    <!-- SVG LOGO MARK -->
+    <div class="logo-mark">
+      <svg viewBox="0 0 110 110" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <!-- Outer ring -->
+        <circle cx="55" cy="55" r="52" stroke="url(#goldRing)" stroke-width="0.7" opacity="0.6"/>
+        <!-- Inner ring -->
+        <circle cx="55" cy="55" r="42" stroke="url(#goldRing)" stroke-width="0.4" opacity="0.3"/>
+        <!-- Compass cross lines -->
+        <line x1="55" y1="3" x2="55" y2="22" stroke="url(#goldLine)" stroke-width="1"/>
+        <line x1="55" y1="88" x2="55" y2="107" stroke="url(#goldLine)" stroke-width="1"/>
+        <line x1="3" y1="55" x2="22" y2="55" stroke="url(#goldLine)" stroke-width="1"/>
+        <line x1="88" y1="55" x2="107" y2="55" stroke="url(#goldLine)" stroke-width="1"/>
+        <!-- Diagonal ticks -->
+        <line x1="18" y1="18" x2="28" y2="28" stroke="url(#goldLine)" stroke-width="0.6" opacity="0.5"/>
+        <line x1="82" y1="18" x2="72" y2="28" stroke="url(#goldLine)" stroke-width="0.6" opacity="0.5"/>
+        <line x1="18" y1="92" x2="28" y2="82" stroke="url(#goldLine)" stroke-width="0.6" opacity="0.5"/>
+        <line x1="92" y1="92" x2="82" y2="82" stroke="url(#goldLine)" stroke-width="0.6" opacity="0.5"/>
+        <!-- Central V shape -->
+        <path d="M35 35 L55 72 L75 35" stroke="url(#goldGrad)" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+        <!-- Central dot -->
+        <circle cx="55" cy="55" r="3" fill="url(#goldGrad)"/>
+        <!-- Small diamonds at cardinal points -->
+        <rect x="52.5" y="0.5" width="5" height="5" transform="rotate(45 55 3)" fill="url(#goldGrad)" opacity="0.7"/>
+        <rect x="52.5" y="102" width="5" height="5" transform="rotate(45 55 107)" fill="url(#goldGrad)" opacity="0.7"/>
+        <defs>
+          <linearGradient id="goldRing" x1="0" y1="0" x2="110" y2="110" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#e8c96a"/>
+            <stop offset="50%" stop-color="#c9a84c"/>
+            <stop offset="100%" stop-color="#7a6030"/>
+          </linearGradient>
+          <linearGradient id="goldLine" x1="0" y1="0" x2="110" y2="110" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#c9a84c"/>
+            <stop offset="100%" stop-color="#7a6030"/>
+          </linearGradient>
+          <linearGradient id="goldGrad" x1="35" y1="35" x2="75" y2="72" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#e8c96a"/>
+            <stop offset="100%" stop-color="#c9a84c"/>
+          </linearGradient>
+        </defs>
+      </svg>
+    </div>
+
+    <!-- LOGO NAME -->
+    <div class="logo-text">
+      <div class="logo-name" data-text="VEYRA">VEYRA</div>
+      <span class="logo-press">— Press —</span>
+    </div>
+
+    <!-- ORNAMENT -->
+    <div class="ornament">
+      <div class="ornament-line"></div>
+      <div class="ornament-diamond-sm"></div>
+      <div class="ornament-diamond"></div>
+      <div class="ornament-diamond-sm"></div>
+      <div class="ornament-line"></div>
+    </div>
+
+    <!-- TAGLINE -->
+    <p class="tagline">
+      Nakladatelství pro čtenáře, kteří chtějí víc<br>než jen <em>příběh</em>.
+    </p>
+    <p class="tagline-sub">
+      Od literárních thrillerů přes vědeckou fikci až po dobrodružství,<br>
+      která budou číst vaše děti i vy.
+    </p>
+
+    <!-- COUNTDOWN -->
+    <div class="countdown-wrap">
+      <div class="countdown-label">Spuštění za</div>
+      <div class="countdown">
+        <div class="count-item">
+          <div class="count-num" id="cd-days">00</div>
+          <div class="count-unit">dní</div>
+        </div>
+        <div class="count-sep">:</div>
+        <div class="count-item">
+          <div class="count-num" id="cd-hours">00</div>
+          <div class="count-unit">hodin</div>
+        </div>
+        <div class="count-sep">:</div>
+        <div class="count-item">
+          <div class="count-num" id="cd-mins">00</div>
+          <div class="count-unit">minut</div>
+        </div>
+        <div class="count-sep">:</div>
+        <div class="count-item">
+          <div class="count-num" id="cd-secs">00</div>
+          <div class="count-unit">sekund</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- EMAIL SIGNUP -->
+    <div class="signup">
+      <span class="signup-label">Buďte první, kdo se dozví</span>
+      <div class="signup-row" id="signupRow">
+        <input type="email" id="emailInput" placeholder="váš@email.cz" autocomplete="email">
+        <button onclick="handleSignup()">Hlásím se →</button>
+      </div>
+      <div class="signup-success" id="signupSuccess">
+        ✦ Výborně — budete mezi prvními. Těšíme se na vás.
+      </div>
+      <p class="signup-note">Žádný spam. Pouze ta nejdůležitější zpráva.</p>
+    </div>
+
+    <!-- FIRST TITLE TEASER -->
+    <div class="first-title">
+      <div class="first-title-label">První titul · Podzim 2025</div>
+      <div class="first-title-name">CHRONOAXIOM</div>
+      <div class="first-title-sub">Interferenční vraždy — vědecký thriller</div>
+    </div>
+
+  </div><!-- /logo-section -->
+
+  <!-- FOUNDERS -->
+  <div class="founders">
+    <div class="founders-label">Za Veyra Press stojí</div>
+    <div class="founders-names">
+      <span>Maria Mari</span>
+      <span class="amp">&</span>
+      <span>Zbyněk Liška</span>
+    </div>
+  </div>
+
+  <!-- FOOTER -->
+  <div class="footer">
+    <div class="footer-copy">© 2025 Veyra Press · Všechna práva vyhrazena</div>
+    <div class="footer-social">
+      <a href="#">Instagram</a>
+      <a href="#">Facebook</a>
+      <a href="#">info@veyrapress.cz</a>
+    </div>
+  </div>
+
+</div><!-- /page -->
+
+<script>
+// ── CURSOR ──
+const cursor = document.getElementById('cursor');
+const ring = document.getElementById('cursorRing');
+let mx = 0, my = 0, rx = 0, ry = 0;
+document.addEventListener('mousemove', e => { mx = e.clientX; my = e.clientY; });
+function animCursor() {
+  cursor.style.left = mx + 'px'; cursor.style.top = my + 'px';
+  rx += (mx - rx) * 0.12; ry += (my - ry) * 0.12;
+  ring.style.left = rx + 'px'; ring.style.top = ry + 'px';
+  requestAnimationFrame(animCursor);
+}
+animCursor();
+document.querySelectorAll('button, a, input').forEach(el => {
+  el.addEventListener('mouseenter', () => { ring.style.transform = 'translate(-50%,-50%) scale(2)'; ring.style.borderColor = 'rgba(201,168,76,0.8)'; });
+  el.addEventListener('mouseleave', () => { ring.style.transform = 'translate(-50%,-50%) scale(1)'; ring.style.borderColor = 'rgba(201,168,76,0.4)'; });
+});
+
+// ── CANVAS BACKGROUND ──
+const canvas = document.getElementById('bgCanvas');
+const ctx = canvas.getContext('2d');
+let W, H, particles = [], lines = [];
+
+function resize() {
+  W = canvas.width = window.innerWidth;
+  H = canvas.height = window.innerHeight;
+}
+
+function initParticles() {
+  particles = [];
+  const count = Math.floor((W * H) / 18000);
+  for (let i = 0; i < count; i++) {
+    particles.push({
+      x: Math.random() * W, y: Math.random() * H,
+      r: Math.random() * 1.1 + 0.2,
+      a: Math.random() * 0.5 + 0.1,
+      vx: (Math.random() - 0.5) * 0.08,
+      vy: (Math.random() - 0.5) * 0.08,
+      phase: Math.random() * Math.PI * 2,
+      speed: 0.005 + Math.random() * 0.008
+    });
+  }
+}
+
+// Central glow pulse
+let glowT = 0;
+function drawBg(t) {
+  ctx.clearRect(0, 0, W, H);
+  glowT += 0.008;
+
+  // Deep radial gradient bg
+  const grd = ctx.createRadialGradient(W/2, H/2, 0, W/2, H/2, Math.max(W,H)*0.7);
+  grd.addColorStop(0, 'rgba(20,15,35,0.95)');
+  grd.addColorStop(0.4, 'rgba(12,9,22,0.98)');
+  grd.addColorStop(1, 'rgba(6,5,11,1)');
+  ctx.fillStyle = grd;
+  ctx.fillRect(0, 0, W, H);
+
+  // Subtle central aura
+  const aura = ctx.createRadialGradient(W/2, H*0.45, 0, W/2, H*0.45, W*0.35);
+  const auraA = 0.04 + 0.015 * Math.sin(glowT);
+  aura.addColorStop(0, `rgba(201,168,76,${auraA})`);
+  aura.addColorStop(1, 'transparent');
+  ctx.fillStyle = aura;
+  ctx.fillRect(0, 0, W, H);
+
+  // Particles
+  particles.forEach(p => {
+    p.x += p.vx; p.y += p.vy;
+    if (p.x < 0) p.x = W; if (p.x > W) p.x = 0;
+    if (p.y < 0) p.y = H; if (p.y > H) p.y = 0;
+    const pa = p.a * (0.5 + 0.5 * Math.sin(t * p.speed * 60 + p.phase));
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+    ctx.fillStyle = `rgba(201,168,76,${pa * 0.6})`;
+    ctx.fill();
+  });
+
+  // Connect nearby particles with faint lines
+  for (let i = 0; i < particles.length; i++) {
+    for (let j = i + 1; j < particles.length; j++) {
+      const dx = particles[i].x - particles[j].x;
+      const dy = particles[i].y - particles[j].y;
+      const dist = Math.sqrt(dx*dx + dy*dy);
+      if (dist < 120) {
+        ctx.beginPath();
+        ctx.moveTo(particles[i].x, particles[i].y);
+        ctx.lineTo(particles[j].x, particles[j].y);
+        ctx.strokeStyle = `rgba(201,168,76,${0.04 * (1 - dist/120)})`;
+        ctx.lineWidth = 0.4;
+        ctx.stroke();
+      }
+    }
+  }
+
+  requestAnimationFrame(drawBg);
+}
+
+resize();
+initParticles();
+requestAnimationFrame(drawBg);
+window.addEventListener('resize', () => { resize(); initParticles(); });
+
+// ── COUNTDOWN ──
+function updateCountdown() {
+  const target = new Date('2025-09-01T00:00:00');
+  const now = new Date();
+  const diff = Math.max(0, target - now);
+  const days = Math.floor(diff / 86400000);
+  const hours = Math.floor((diff % 86400000) / 3600000);
+  const mins = Math.floor((diff % 3600000) / 60000);
+  const secs = Math.floor((diff % 60000) / 1000);
+  const pad = n => String(n).padStart(2,'0');
+  document.getElementById('cd-days').textContent = pad(days);
+  document.getElementById('cd-hours').textContent = pad(hours);
+  document.getElementById('cd-mins').textContent = pad(mins);
+  document.getElementById('cd-secs').textContent = pad(secs);
+}
+updateCountdown();
+setInterval(updateCountdown, 1000);
+
+// ── EMAIL SIGNUP ──
+function handleSignup() {
+  const val = document.getElementById('emailInput').value;
+  if (!val || !val.includes('@')) {
+    document.getElementById('emailInput').style.borderBottom = '1px solid #c0392b';
+    return;
+  }
+  document.getElementById('signupRow').style.display = 'none';
+  document.getElementById('signupSuccess').style.display = 'block';
+}
+document.getElementById('emailInput').addEventListener('keydown', e => {
+  if (e.key === 'Enter') handleSignup();
+});
+
+// ── LOGO HOVER GOLD SWEEP ──
+document.querySelector('.logo-name').addEventListener('mousemove', function(e) {
+  const rect = this.getBoundingClientRect();
+  const x = ((e.clientX - rect.left) / rect.width) * 100;
+  this.style.backgroundImage = `linear-gradient(90deg, #7a6030 0%, #e8c96a ${x}%, #c9a84c ${x+20}%, #7a6030 100%)`;
+  this.style.webkitBackgroundClip = 'text';
+  this.style.backgroundClip = 'text';
+  this.style.webkitTextFillColor = 'transparent';
+});
+document.querySelector('.logo-name').addEventListener('mouseleave', function() {
+  this.style.backgroundImage = '';
+  this.style.webkitTextFillColor = '';
+});
+</script>
+</body>
+</html>
